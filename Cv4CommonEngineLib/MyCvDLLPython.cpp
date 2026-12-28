@@ -179,11 +179,14 @@ sys.meta_path.append(Civ4ModuleImporter())
 					if (!optResult->is_none())
 					{
 						// Map scripts may return a float where a whole number is expected (Great_Plains.getRiverAltitude: "... - (y * 0.1)").
-						// Python 2's own PyInt_AsLong truncates it; pybind11 refuses it.
+						// Python 2's own PyInt_AsLong truncates it, and raises for NaN and values out of range; pybind11 refuses any float.
 						if constexpr (std::is_same_v<T, long>)
 							if (PyFloat_Check(optResult->ptr()))
 							{
-								*result = static_cast<long>(PyFloat_AS_DOUBLE(optResult->ptr()));
+								const long value = PyInt_AsLong(optResult->ptr());
+								if (value == -1 && PyErr_Occurred())
+									throw pybind11::error_already_set();
+								*result = value;
 								return true;
 							}
 						*result = optResult->cast<T>();

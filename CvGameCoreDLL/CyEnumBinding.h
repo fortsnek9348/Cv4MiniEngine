@@ -9,7 +9,8 @@
 // its own: pybind11::arithmetic() adds comparisons and bit operations only, and every value counts as true, also 0.
 // Without the operators below, the map scripts Hub, Maze, Ring, Tectonics and Wheel abort with a TypeError.
 //
-// Every operator works on the plain int, so the results are what the same expression gives with an int.
+// The operators below work on the plain int, so they give what the same expression gives with an int. What pybind11 supplies itself
+// still differs from an int: ordering against a float truncates the float, and there is no "**", "<<" or divmod.
 template<class T, class Scope>
 auto bindPythonEnum(const Scope& scope, const char* name)
 {
@@ -17,12 +18,12 @@ auto bindPythonEnum(const Scope& scope, const char* name)
 
 	py::enum_<T> e(scope, name, py::arithmetic()); // arithmetic is important! It affects attitude compare in trade diplo.
 
-	static constexpr auto toPyInt = [](T value) { return py::int_(static_cast<py::ssize_t>(value)); };
 	static constexpr auto checked = [](PyObject* result) {
 		if (!result)
 			throw py::error_already_set();
 		return py::reinterpret_steal<py::object>(result);
 	};
+	static constexpr auto toPyInt = [](T value) { return checked(PyInt_FromSsize_t(static_cast<py::ssize_t>(value))); }; // Not py::int_, which makes a Python 2 long.
 
 #define CY_ENUM_BINARY_OP(op, fn) \
 	e.def("__" op "__", [](T a, const py::object& b) { return checked(fn(toPyInt(a).ptr(), b.ptr())); }); \

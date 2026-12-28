@@ -678,7 +678,7 @@ void StartScenarioGameState::onEnter(const ProgressCallback& progressCallback)
 	MyCvDLLPython python{};
 
 	long retValue = -1;
-	if (!python.callFunction(PYWorldBuilderModule, "readDesc", pybind11::make_tuple(mPath.wstring()).ptr(), &retValue) || retValue != 0)
+	if (!python.callFunction(PYWorldBuilderModule, "readDesc", pybind11::make_tuple(mPath.wstring()).release().ptr(), &retValue) || retValue != 0)
 		throw std::runtime_error(PYWorldBuilderModule ".readDesc failed.");
 
 	if (!python.callFunction(PYWorldBuilderModule, "isRandomMap", nullptr, &retValue))
