@@ -3,17 +3,13 @@
 #include <CvGameCoreDLL/CvFractal.h>
 #include <CvGameCoreDLL/CvRandom.h>
 
-#include <pybind11/operators.h>
+#include <CvGameCoreDLL/CyEnumBinding.h>
 #include <pybind11/stl.h>
 
 template<class T>
 static auto cyenum(const pybind11::object& m, const char* name)
 {
-	pybind11::enum_<T> e(m, name, pybind11::arithmetic());
-	e.def(pybind11::self + int());
-	e.def(int() + pybind11::self);
-	pybind11::implicitly_convertible<int, T>();
-	return e;
+	return bindPythonEnum<T>(m, name);
 }
 
 void CyFractal::registerWithPython(const pybind11::module& m)

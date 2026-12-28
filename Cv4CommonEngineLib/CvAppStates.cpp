@@ -600,14 +600,14 @@ cvengine::app::SimplifiedInitCore cvengine::app::getGameSetupFromIni()
 	};
 	
 	{
-		const std::string& bits = ini.get(kSectionName, kCivilizationIVIniProp_VictoryConditions, "");
+		const std::string bits = ini.get(kSectionName, kCivilizationIVIniProp_VictoryConditions, ""); // A copy: get() returns a reference to its default, which is a temporary here.
 		setup.victoryOptions.resize(gGlobals.getNumVictoryInfos());
 		for (const size_t i : range(gGlobals.getNumVictoryInfos()))
 			setup.victoryOptions[i] = i < bits.size() ? bits[i] != '0' : true;
 	}
 
 	{
-		const std::string& bits = ini.get(kSectionName, kCivilizationIVIniProp_GameOptions, "");
+		const std::string bits = ini.get(kSectionName, kCivilizationIVIniProp_GameOptions, ""); // A copy: get() returns a reference to its default, which is a temporary here.
 		setup.gameOptions.resize(gGlobals.getNumGameOptionInfos());
 		for (const size_t i : range(gGlobals.getNumGameOptionInfos()))
 			setup.gameOptions[i] = i < bits.size() ? bits[i] != '0' : gGlobals.getGameOptionInfo(static_cast<GameOptionTypes>(i)).getDefault();
@@ -678,7 +678,7 @@ void StartScenarioGameState::onEnter(const ProgressCallback& progressCallback)
 	MyCvDLLPython python{};
 
 	long retValue = -1;
-	if (!python.callFunction(PYWorldBuilderModule, "readDesc", pybind11::make_tuple(mPath.wstring()).ptr(), &retValue) || retValue != 0)
+	if (!python.callFunction(PYWorldBuilderModule, "readDesc", pybind11::make_tuple(mPath.wstring()).release().ptr(), &retValue) || retValue != 0)
 		throw std::runtime_error(PYWorldBuilderModule ".readDesc failed.");
 
 	if (!python.callFunction(PYWorldBuilderModule, "isRandomMap", nullptr, &retValue))

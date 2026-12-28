@@ -2,8 +2,7 @@
 #include "CvEnums.h"
 
 
-#include <pybind11/pybind11.h>
-#include <pybind11/operators.h>
+#include "CyEnumBinding.h"
 
 #include <charconv>
 
@@ -24,11 +23,8 @@ static int toInt(std::string_view s)
 template<class T>
 static auto cyenum(const pybind11::module& m, const char* name)
 {
-	pybind11::enum_<T> e(m, name, pybind11::arithmetic()); // arithmetic is important! It affects attitude compare in trade diplo.
+	auto e = bindPythonEnum<T>(m, name);
 	e.def(pybind11::init([](std::string_view s) -> T { return static_cast<T>(toInt(s)); })); // For reading WB files.
-	e.def(pybind11::self + int());
-	e.def(int() + pybind11::self);
-	pybind11::implicitly_convertible<int, T>();
 	return e;
 }
 

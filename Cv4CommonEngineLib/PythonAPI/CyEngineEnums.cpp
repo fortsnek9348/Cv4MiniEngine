@@ -3,16 +3,12 @@
 
 #include <CvGameCoreDLL/FInputDevice.h>
 
-#include <pybind11/operators.h>
+#include <CvGameCoreDLL/CyEnumBinding.h>
 
 template<class T>
 static auto cyenum(const pybind11::module& m, const char* name)
 {
-	pybind11::enum_<T> e(m, name, pybind11::arithmetic()); // arithmetic is important! It affects attitude compare in trade diplo.
-	e.def(pybind11::self + int());
-	e.def(int() + pybind11::self);
-	pybind11::implicitly_convertible<int, T>();
-	return e;
+	return bindPythonEnum<T>(m, name);
 }
 
 void cvengine::registerEnumsWithPython(pybind11::module& m)
