@@ -177,7 +177,17 @@ sys.meta_path.append(Civ4ModuleImporter())
 				{
 					// If result is None, the output arg is not set? I have ensured that all callers of callFunction have an initialised result value (which might not be zero).
 					if (!optResult->is_none())
+					{
+						// Map scripts may return a float where a whole number is expected (Great_Plains.getRiverAltitude: "... - (y * 0.1)").
+						// Python 2's own PyInt_AsLong truncates it; pybind11 refuses it.
+						if constexpr (std::is_same_v<T, long>)
+							if (PyFloat_Check(optResult->ptr()))
+							{
+								*result = static_cast<long>(PyFloat_AS_DOUBLE(optResult->ptr()));
+								return true;
+							}
 						*result = optResult->cast<T>();
+					}
 					return true;
 				}
 				else
@@ -314,7 +324,8 @@ bool MyCvDLLPython::callFunction(const char* moduleName, const char* fxnName, Py
 bool MyCvDLLPython::callPythonFunction(const char* szModName, const char* szFxnName, int iArg, long* result)
 {
 	assert(szModName);
-	return callFunction(szModName, szFxnName, MakeFunctionArgs(std::array{ pybind11::int_(iArg).ptr() }.data(), 1), result);
+	// release(): MakeFunctionArgs takes over the reference. With ptr() alone the int was freed twice, which corrupted Python's heap.
+	return callFunction(szModName, szFxnName, MakeFunctionArgs(std::array{ pybind11::int_(iArg).release().ptr() }.data(), 1), result);
 }
 
 uint64_t MyCvDLLPython::getCurrentPythonEnvironmentSerial() const noexcept

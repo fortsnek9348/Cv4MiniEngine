@@ -90,6 +90,7 @@
     <ClInclude Include="CvXMLLoadUtility.h" />
     <ClInclude Include="CyArea.h" />
     <ClInclude Include="CyArgsList.h" />
+    <ClInclude Include="CyEnumBinding.h" />
     <ClInclude Include="CyArtFileMgr.h" />
     <ClInclude Include="CyCity.h" />
     <ClInclude Include="CyDeal.h" />
@@ -202,6 +203,7 @@
     <ClInclude Include="inc\CvGameCoreDLL\CvUnit.h" />
     <ClInclude Include="inc\CvGameCoreDLL\CvXMLLoadUtility.h" />
     <ClInclude Include="inc\CvGameCoreDLL\CyArgsList.h" />
+    <ClInclude Include="inc\CvGameCoreDLL\CyEnumBinding.h" />
     <ClInclude Include="inc\CvGameCoreDLL\CyCity.h" />
     <ClInclude Include="inc\CvGameCoreDLL\CyPlot.h" />
     <ClInclude Include="inc\CvGameCoreDLL\CyReplayInfo.h" />
